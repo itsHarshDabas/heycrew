@@ -20,14 +20,17 @@ on:
         description: 'Put it on a release page (off: only build)'
         type: boolean
         default: true
+  # Only builds, to see that a change here or in the Android set-up still works.
+  pull_request:
+    paths: ['.github/workflows/release.yml', 'heycrew_flutter/android/**']
 
 permissions:
   contents: read
 
 env:
   FLUTTER: '3.44.4'
-  HUB: ${{ vars.HEYCREW_HUB }}
-  VERSION: ${{ inputs.version }}
+  HUB: ${{ vars.HEYCREW_HUB || (github.event_name == 'pull_request' && 'https://hub.example.com/' || '') }}
+  VERSION: ${{ inputs.version || '0.0.1' }}
 
 jobs:
   app:
