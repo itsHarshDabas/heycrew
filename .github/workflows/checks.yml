@@ -75,7 +75,7 @@ jobs:
       - name: From the phone to HeyAgent and back
         run: |
           sudo apt-get install -y -qq libportaudio2
-          pip install -q hey-agent
+          pip install -q 'hey-agent[local]' && pip show hey-agent | grep Version
           (cd heycrew_server && dart run bin/main.dart --apply-migrations > "$RUNNER_TEMP/hub.log" 2>&1 &)
           for i in $(seq 90); do curl -fs -o /dev/null localhost:8080 && break; sleep 1; done
           cd heycrew_gateway
