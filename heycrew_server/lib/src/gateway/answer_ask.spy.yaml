@@ -1,0 +1,7 @@
+class: AnswerAsk
+extends: HubCommand
+fields:
+  key: String
+  answer: AskAnswer
+  ### What to do differently, with AskAnswer.change.
+  text: String, default=''

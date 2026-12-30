@@ -1,0 +1,5 @@
+class: PlanStep
+fields:
+  text: String
+  ### The crew member who does it, like "lead".
+  role: String

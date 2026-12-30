@@ -1,0 +1,12 @@
+name: _
+publish_to: none
+
+environment:
+  sdk: '^3.12.2'
+
+workspace:
+  - heycrew_client
+  - heycrew_server
+  - heycrew_flutter
+  - heycrew_gateway
+

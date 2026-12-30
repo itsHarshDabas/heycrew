@@ -1,0 +1,4 @@
+enum: AskKind
+values:
+  - plan
+  - command

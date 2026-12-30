@@ -1,0 +1,5 @@
+class: PickModel
+extends: HubCommand
+fields:
+  role: String
+  model: String

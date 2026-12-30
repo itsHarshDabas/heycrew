@@ -1,0 +1,5 @@
+class: PickPermission
+extends: HubCommand
+fields:
+  role: String
+  permission: String

@@ -1,0 +1,31 @@
+### A question that only you can answer: a plan or a command.
+class: Ask
+table: ask
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  pcId: UuidValue, relation(parent=pc, onDelete=Cascade)
+  taskId: UuidValue?
+  ### The gateway's own name for it.
+  key: String
+  at: DateTime, default=now
+  expiresAt: DateTime
+  kind: AskKind
+  role: String
+  ### A plan: its name. A command: the command itself.
+  title: String
+  ### A command: what is asked, when it isn't a plain command ("edit main.dart").
+  what: String, default=''
+  ### There is more of it than HeyAgent tells.
+  cut: bool, default=false
+  steps: List<PlanStep>
+  folder: String, default=''
+  answer: AskAnswer?
+  answeredAt: DateTime?
+  ### Answered at the PC, by voice or keyboard.
+  onPc: bool, default=false
+indexes:
+  ask_pc_idx:
+    fields: pcId, at
+  ask_key_idx:
+    fields: pcId, key
+    unique: true

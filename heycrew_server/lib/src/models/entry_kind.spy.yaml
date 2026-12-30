@@ -1,0 +1,10 @@
+### One kind of line in the chat and the log.
+enum: EntryKind
+default: note
+values:
+  - you # a message from the phone
+  - said # a crew member talks to you
+  - step # a tool call: "Reading main.dart"
+  - asked # one crew member writes to another
+  - answered # and gets an answer
+  - note # anything else worth knowing, like an error

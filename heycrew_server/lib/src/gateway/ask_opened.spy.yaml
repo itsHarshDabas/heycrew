@@ -1,0 +1,12 @@
+class: AskOpened
+extends: GatewayEvent
+fields:
+  key: String
+  kind: AskKind
+  role: String
+  title: String
+  what: String, default=''
+  cut: bool, default=false
+  steps: List<PlanStep>
+  folder: String, default=''
+  expiresAt: DateTime

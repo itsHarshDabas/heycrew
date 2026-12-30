@@ -1,0 +1,3 @@
+### Sent every 20 seconds, so that the hub notices a PC that vanished.
+class: GatewayHeartbeat
+extends: GatewayEvent

@@ -1,0 +1,7 @@
+### How a question ended. No answer in time counts as a no.
+enum: AskAnswer
+values:
+  - yes
+  - no
+  - change # a plan only: "do it differently"
+  - timeout

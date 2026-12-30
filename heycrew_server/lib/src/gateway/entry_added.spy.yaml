@@ -1,0 +1,7 @@
+class: EntryAdded
+extends: GatewayEvent
+fields:
+  kind: EntryKind
+  role: String
+  toRole: String?
+  text: String

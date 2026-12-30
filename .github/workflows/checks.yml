@@ -1,0 +1,106 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER: '3.44.4'
+  SERVERPOD: '4.2.0'
+
+jobs:
+  app-and-gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Formatting
+        run: dart format --output=none --set-exit-if-changed heycrew_server heycrew_gateway heycrew_flutter/lib heycrew_flutter/test
+      - run: dart analyze --fatal-infos
+      - name: App tests
+        working-directory: heycrew_flutter
+        run: flutter test
+      - name: Gateway tests
+        working-directory: heycrew_gateway
+        run: dart test
+
+  # The hub's own tests, then phone, hub, gateway and HeyAgent together. Only the AI is a stand-in.
+  hub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Throwaway values for a database that only lives in this job.
+      SERVERPOD_DATABASE_PASSWORD: checks-only-database
+      SERVERPOD_SERVICE_SECRET: checks-only-service-secret
+      SERVERPOD_PASSWORD_emailSecretHashPepper: checks-only-email-pepper
+      SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey: checks-only-jwt-key
+      SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: checks-only-jwt-pepper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Serverpod downloads and starts this database by itself.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/serverpod/pg-binaries
+          key: serverpod-pg-binaries-${{ runner.os }}-${{ env.SERVERPOD }}
+      - run: flutter pub get --enforce-lockfile
+      - name: The generated code is up to date
+        run: |
+          dart install serverpod_cli@$SERVERPOD
+          export PATH="${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin:$PATH"
+          (cd heycrew_server && serverpod generate)
+          git diff --exit-code -- heycrew_client heycrew_server
+      - name: Hub tests
+        working-directory: heycrew_server
+        run: dart test
+      - name: From the phone to HeyAgent and back
+        run: |
+          sudo apt-get install -y -qq libportaudio2
+          pip install -q hey-agent
+          (cd heycrew_server && dart run bin/main.dart --apply-migrations > "$RUNNER_TEMP/hub.log" 2>&1 &)
+          for i in $(seq 90); do curl -fs -o /dev/null localhost:8080 && break; sleep 1; done
+          cd heycrew_gateway
+          HEYCREW_TEST_HUB=http://localhost:8080/ HEYCREW_TEST_HUB_LOG="$RUNNER_TEMP/hub.log" \
+            dart test -t end-to-end test/end_to_end_test.dart \
+            || { tail -50 "$RUNNER_TEMP/hub.log"; exit 1; }
+
+  # The way to run it without Serverpod Cloud.
+  own-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start everything with Docker
+        run: |
+          cd deploy
+          ./secrets.sh
+          sed -i 's/^DOMAIN=.*/DOMAIN=localhost/; s/^SMTP_HOST=.*/SMTP_HOST=localhost/; s/^SMTP_FROM=.*/SMTP_FROM=crew@example.com/' .env
+          # GitHub's machine already uses port 443 itself.
+          printf 'services:\n  https:\n    ports: !override ["8000:80", "8443:443"]\n' > compose.override.yaml
+          docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
+      - name: The page and the demo crew answer over https
+        run: |
+          page() { curl -fsSk --retry 10 --retry-all-errors --retry-delay 1 "$@"; }
+          page https://localhost:8443/ | grep '<title>HeyCrew</title>'
+          page https://localhost:8443/assets/assets/config.json | grep 'https://api.localhost'
+          token=$(page --resolve api.localhost:8443:127.0.0.1 https://api.localhost:8443/anonymousIdp -H 'content-type: application/json' -d '{"method":"login"}' | jq -r .token)
+          page --resolve api.localhost:8443:127.0.0.1 https://api.localhost:8443/crew -H 'content-type: application/json' -H "authorization: Bearer $token" -d '{"method":"demo"}' | grep DEMO-PC

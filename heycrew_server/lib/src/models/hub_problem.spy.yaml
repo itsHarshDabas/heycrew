@@ -1,0 +1,4 @@
+### Something the person has to know, in words they can read.
+exception: HubProblem
+fields:
+  message: String

@@ -1,0 +1,9 @@
+### A code that the PC shows and the phone types, once.
+class: Pairing
+serverOnly: true
+table: pairing
+fields:
+  code: String, unique
+  secretHash: String, unique
+  pcName: String
+  expiresAt: DateTime

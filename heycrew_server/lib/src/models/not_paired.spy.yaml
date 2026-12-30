@@ -1,0 +1,4 @@
+### The hub doesn't know this PC (any more), so the gateway has to pair again.
+exception: NotPaired
+fields:
+  message: String

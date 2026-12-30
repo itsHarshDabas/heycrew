@@ -1,0 +1,5 @@
+### What the hub may ask of a PC. This list is all there is: the gateway knows nothing else.
+class: HubCommand
+sealed: true
+fields:
+  at: DateTime, default=now

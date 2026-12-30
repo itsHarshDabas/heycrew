@@ -1,0 +1,2 @@
+class: StopCrew
+extends: HubCommand

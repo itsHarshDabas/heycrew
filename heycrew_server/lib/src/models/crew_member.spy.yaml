@@ -1,0 +1,16 @@
+### One agent on the PC. `role` is its section in HeyAgent's config, like "reviewer".
+class: CrewMember
+fields:
+  role: String
+  label: String
+  ### The program behind it, like "Claude".
+  brain: String
+  model: String, default=''
+  modelName: String, default=''
+  models: List<ModelChoice>
+  ### "ask" or "read-only": what it may do once you approved a plan.
+  permission: String
+  ### The ones its program can really keep to.
+  permissions: List<String>
+  available: bool, default=true
+  detail: String, default=''

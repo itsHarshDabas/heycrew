@@ -1,0 +1,8 @@
+### What the phone gets: first everything (`snapshot`), then only what changed.
+class: CrewUpdate
+fields:
+  snapshot: bool, default=false
+  pc: Pc?
+  tasks: List<CrewTask>
+  entries: List<Entry>
+  asks: List<Ask>

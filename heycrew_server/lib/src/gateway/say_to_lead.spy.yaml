@@ -1,0 +1,4 @@
+class: SayToLead
+extends: HubCommand
+fields:
+  text: String

@@ -1,0 +1,8 @@
+{$DOMAIN} {
+	encode
+	reverse_proxy hub:8082
+}
+
+api.{$DOMAIN} {
+	reverse_proxy hub:8080
+}
