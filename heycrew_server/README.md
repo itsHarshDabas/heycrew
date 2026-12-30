@@ -1,10 +1,5 @@
-# heycrew_server
+# HeyCrew hub
 
-This is the starting point for your Serverpod server.
+The Serverpod server between the phone and the PC. Start with the README of the whole project, one folder up.
 
-Start your server by running:
-
-    cd heycrew
-    serverpod start
-
-Press `Q` to stop the server and quit.
+Change the `.spy.yaml` files or the endpoints, then run `serverpod generate`.

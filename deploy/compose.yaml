@@ -1,0 +1,59 @@
+# HeyCrew on your own server: the hub, its database, and https. See README.md next to this file.
+name: heycrew
+
+services:
+  hub:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SERVERPOD_API_SERVER_PUBLIC_HOST: api.${DOMAIN:?Set DOMAIN in .env}
+      SERVERPOD_WEB_SERVER_PUBLIC_HOST: ${DOMAIN}
+      SERVERPOD_DATABASE_HOST: database
+      SERVERPOD_DATABASE_NAME: heycrew
+      SERVERPOD_DATABASE_USER: heycrew
+      SERVERPOD_DATABASE_REQUIRE_SSL: "false"
+      SERVERPOD_DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run ./secrets.sh first}
+      SERVERPOD_SERVICE_SECRET: ${SERVICE_SECRET:?}
+      SERVERPOD_PASSWORD_emailSecretHashPepper: ${EMAIL_PEPPER:?}
+      SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey: ${JWT_KEY:?}
+      SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: ${JWT_PEPPER:?}
+      SERVERPOD_PASSWORD_smtpHost: ${SMTP_HOST:?Set SMTP_HOST in .env, sign-in codes are sent by email}
+      SERVERPOD_PASSWORD_smtpPort: ${SMTP_PORT:-587}
+      SERVERPOD_PASSWORD_smtpUser: ${SMTP_USER:-}
+      SERVERPOD_PASSWORD_smtpPassword: ${SMTP_PASSWORD:-}
+      SERVERPOD_PASSWORD_smtpFrom: ${SMTP_FROM:?}
+
+  database:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: heycrew
+      POSTGRES_DB: heycrew
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U heycrew
+      interval: 3s
+      retries: 20
+
+  # Gets and renews the certificates by itself.
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [hub]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+
+volumes:
+  database:
+  certificates:

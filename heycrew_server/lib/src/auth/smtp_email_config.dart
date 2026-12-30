@@ -7,20 +7,30 @@ import 'package:serverpod_auth_idp_server/providers/email.dart';
 /// Sign-in emails. On Serverpod Cloud they go through its own service. Anywhere else, set the passwords `smtpHost`,
 /// `smtpPort`, `smtpUser`, `smtpPassword` and `smtpFrom`, and any mail provider works.
 IdentityProviderBuilder emailSignIn(Serverpod pod, {required String appName}) {
-  final host = pod.getPassword('smtpHost');
-  if (host == null || host.isEmpty) {
+  String? set(String name) {
+    final value = pod.getPassword(name)?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  final host = set('smtpHost');
+  if (host == null) {
     return ServerpodCloudEmailIdpConfig(appDisplayName: appName);
   }
-  final port = int.parse(pod.getPassword('smtpPort') ?? '587');
+  final user = set('smtpUser');
+  final sender = set('smtpFrom') ?? user;
+  if (sender == null) {
+    throw ArgumentError(
+      'Set smtpFrom, the address the sign-in emails come from.',
+    );
+  }
+  final port = int.parse(set('smtpPort') ?? '587');
   final server = SmtpServer(
     host,
     port: port,
     ssl: port == 465,
-    username: pod.getPassword('smtpUser'),
-    password: pod.getPassword('smtpPassword'),
+    username: user,
+    password: set('smtpPassword'),
   );
-  final sender =
-      pod.getPassword('smtpFrom') ?? pod.getPassword('smtpUser') ?? '';
   final from = Address(sender, appName);
 
   Future<void> sendCode(String email, String code) => send(

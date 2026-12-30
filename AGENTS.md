@@ -1,3 +1,20 @@
+# HeyCrew
+
+HeyCrew lets you lead a crew of coding agents on your own PC from your phone. README.md says what it does, PLAN.md why it's built this way.
+
+- `heycrew_server`: the hub. `lib/src/hub/hub.dart` is the only place that saves and passes on what happens. `crew_endpoint.dart` is for the phone, `gateway_endpoint.dart` for the PC, `demo/` plays a PC for visitors.
+- `heycrew_flutter`: the app, also in the browser. `lib/crew/` has the state and the wording, without widgets. `lib/screens/` and `lib/ui/` draw it.
+- `heycrew_gateway`: the program on the PC. `foreman.dart` holds the rules and knows no network, `heyagent.dart` talks to HeyAgent, `gateway.dart` to the hub.
+
+Rules that must stay true:
+
+- HeyAgent is not changed. The gateway never sends `approval_request` or `shutdown` and never approves everything. HeyAgent's token never leaves the PC.
+- The crew is read-only until a plan is approved, and again after each task. Edits inside the project then need no question, every command does. No answer means no.
+- Yellow (`Paints.call`) is only used while the crew waits for the person. No emojis and no stock icons.
+- The hub also has to run without Serverpod Cloud (`deploy/`). It is not end-to-end encrypted, so never say it is.
+- `postgres` stays below 3.9.0 until Serverpod supports it: 3.9.0 breaks reading the migrations.
+- `pubspec.lock` is made with the Flutter version in `.github/workflows/checks.yml`, so that Serverpod Cloud and the Docker images can build it.
+
 # Flutter & Serverpod project
 
 This project is a Flutter app (frontend) backed by a Serverpod server (backend). Always build the app's backend with Serverpod.
@@ -44,8 +61,4 @@ If the user asks you to test the app:
 
 1. Use `get_flutter_app_dtd` (`serverpod` MCP) to get the Flutter app's DTD
 2. Pass the DTD to `connect_dart_tooling_daemon` (`dart` MCP) to connect to the app
-3. Use `flutter_driver` (`dart` MCP) to navigate through the app
-
-The app is launched from `heycrew_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
-
-IMPORTANT: After building the first version of the app, update this AGENTS.md file with information about the app we're building. KEEP the info about the MCP server and the checklist. Remove this paragraph.
+3. Look at the app through that connection. In a browser, turn on accessibility first, then the buttons have names.

@@ -1,0 +1,7 @@
+.git
+**/.dart_tool
+**/build
+**/.serverpod
+**/passwords.yaml
+**/.env
+heycrew_server/web/app

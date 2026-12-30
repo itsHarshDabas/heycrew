@@ -1,0 +1,130 @@
+name: Release
+
+# Builds the Android app and the gateway for the PC, and puts them on a release page. The download page of the hub
+# links to the newest one.
+#
+#   Before the first run: set the repository variable HEYCREW_HUB to the address of the hub, like
+#   https://my-app.api.serverpod.space/
+#   Then run this from the Actions tab with a version like 1.0.0.
+#
+# Optional, so that a new version of the app installs over the old one: the secrets ANDROID_KEYSTORE (base64),
+# ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version, like 1.0.0'
+        required: true
+      publish:
+        description: 'Put it on a release page (off: only build)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: '3.44.4'
+  HUB: ${{ vars.HEYCREW_HUB }}
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: The hub and the version are set
+        run: |
+          [[ "$HUB" == https://* ]] || { echo "Set the repository variable HEYCREW_HUB first."; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "The version has to look like 1.0.0"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          cache: true
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "No signing key, so this build is signed with a throwaway one."; exit 0; fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "SERVERPOD_APP_BUILD=1"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - run: flutter pub get --enforce-lockfile
+      - name: Build
+        working-directory: heycrew_flutter
+        run: |
+          flutter build apk --release --build-name "$VERSION" --build-number "$GITHUB_RUN_NUMBER" --dart-define "SERVER_URL=$HUB"
+          mv build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/heycrew.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: ${{ runner.temp }}/heycrew.apk
+
+  gateway:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64 }
+          - { os: macos-latest, name: macos-arm64 }
+          - { os: ubuntu-latest, name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Tests on this system
+        working-directory: heycrew_gateway
+        run: dart test
+      - name: Build
+        working-directory: heycrew_gateway
+        run: |
+          mkdir out
+          if [ "$RUNNER_OS" = Windows ]; then exe=heycrew.exe; else exe=heycrew; fi
+          dart compile exe bin/heycrew.dart -o "out/$exe" --define="HEYCREW_HUB=$HUB"
+          "out/$exe" --help
+          cd out
+          if [ "$RUNNER_OS" = Windows ]; then 7z a ../heycrew-${{ matrix.name }}.zip "$exe"; else tar czf ../heycrew-${{ matrix.name }}.tar.gz "$exe"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-${{ matrix.name }}
+          path: heycrew_gateway/heycrew-${{ matrix.name }}.*
+
+  publish:
+    if: inputs.publish
+    needs: [app, gateway]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: files
+      - name: Release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd files && sha256sum * > checksums.txt)
+          gh release create "v$VERSION" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "HeyCrew $VERSION" \
+            --notes "The Android app and the gateway for your PC. Set-up steps are in the README."

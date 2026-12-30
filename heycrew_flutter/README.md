@@ -1,15 +1,5 @@
-# heycrew
+# HeyCrew app
 
-A new Flutter project with Serverpod.
+The app for the phone and the browser. Start with the README of the whole project, one folder up.
 
-## Getting Started
-
-This project is a starting point for a Flutter application that is using
-Serverpod.
-
-A great starting point for learning Serverpod is our documentation site at:
-[https://docs.serverpod.dev](https://docs.serverpod.dev).
-
-To run the project, first make sure that the server is running, then do:
-
-    flutter run
+To use another hub: `flutter run --dart-define=SERVER_URL=https://api.example.com/`.
