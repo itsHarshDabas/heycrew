@@ -94,11 +94,13 @@ jobs:
           cd deploy
           ./secrets.sh
           sed -i 's/^DOMAIN=.*/DOMAIN=localhost/; s/^SMTP_HOST=.*/SMTP_HOST=localhost/; s/^SMTP_FROM=.*/SMTP_FROM=crew@example.com/' .env
+          # GitHub's machine already uses port 443 itself.
+          printf 'services:\n  https:\n    ports: !override ["8000:80", "8443:443"]\n' > compose.override.yaml
           docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
       - name: The page and the demo crew answer over https
         run: |
           page() { curl -fsSk --retry 10 --retry-all-errors --retry-delay 1 "$@"; }
-          page https://localhost/ | grep '<title>HeyCrew</title>'
-          page https://localhost/assets/assets/config.json | grep 'https://api.localhost'
-          token=$(page --resolve api.localhost:443:127.0.0.1 https://api.localhost/anonymousIdp -H 'content-type: application/json' -d '{"method":"login"}' | jq -r .token)
-          page --resolve api.localhost:443:127.0.0.1 https://api.localhost/crew -H 'content-type: application/json' -H "authorization: Bearer $token" -d '{"method":"demo"}' | grep DEMO-PC
+          page https://localhost:8443/ | grep '<title>HeyCrew</title>'
+          page https://localhost:8443/assets/assets/config.json | grep 'https://api.localhost'
+          token=$(page --resolve api.localhost:8443:127.0.0.1 https://api.localhost:8443/anonymousIdp -H 'content-type: application/json' -d '{"method":"login"}' | jq -r .token)
+          page --resolve api.localhost:8443:127.0.0.1 https://api.localhost:8443/crew -H 'content-type: application/json' -H "authorization: Bearer $token" -d '{"method":"demo"}' | grep DEMO-PC
