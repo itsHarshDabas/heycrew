@@ -18,7 +18,7 @@ on:
         description: 'The version, like 1.0.0'
         required: true
       hub:
-        description: 'The address of the hub, starting with https://'
+        description: 'The address of the hub, like https://my-app.api.serverpod.space/'
         required: false
       publish:
         description: 'Put it on a release page (off: only build)'
@@ -43,7 +43,8 @@ jobs:
     steps:
       - name: The hub and the version are set
         run: |
-          [[ "$HUB" == https://* ]] || { echo "The address of the hub has to start with https://"; exit 1; }
+          [[ "$HUB" == https://*/ ]] || { echo "The address of the hub has to start with https:// and end with /"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then curl -fsS --retry 5 --retry-all-errors "$HUB"; fi
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "The version has to look like 1.0.0"; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -134,6 +135,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd files && sha256sum * > checksums.txt)
-          envsubst '$HUB' < .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          sed "s|\${HUB}|$HUB|" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "HeyCrew $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
