@@ -41,7 +41,17 @@ void main() {
         ['run', '--quiet'],
         environment: {'HEYAGENT_HOME': home.path},
       );
-      addTearDown(daemon.kill);
+      addTearDown(() async {
+        // It tidies up its folder while it stops, so that has to end before the folder is deleted.
+        daemon.kill();
+        await daemon.exitCode.timeout(
+          const Duration(seconds: 15),
+          onTimeout: () {
+            daemon.kill(ProcessSignal.sigkill);
+            return daemon.exitCode;
+          },
+        );
+      });
       unawaited(daemon.stderr.pipe(stderr));
       unawaited(daemon.stdout.drain<void>());
       await _until(() => File(p.join(home.path, 'control.json')).existsSync());
