@@ -1,7 +1,14 @@
 # The whole hub in one image: the app for the browser and the server.
 # Build it from the project root: docker build -f deploy/Dockerfile .
 
-FROM ghcr.io/cirruslabs/flutter:3.44.4 AS build
+FROM debian:stable-slim AS build
+# The same version as in .github/workflows/checks.yml.
+ARG FLUTTER=3.44.4
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils \
+  && git clone --quiet --depth 1 --branch $FLUTTER https://github.com/flutter/flutter /opt/flutter
+ENV PATH=/opt/flutter/bin:$PATH
+RUN flutter precache --web
 WORKDIR /app
 COPY . .
 RUN flutter pub get
