@@ -1,0 +1,4 @@
+class: CrewChanged
+extends: GatewayEvent
+fields:
+  crew: List<CrewMember>

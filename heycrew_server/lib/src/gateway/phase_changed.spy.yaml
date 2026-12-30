@@ -1,0 +1,6 @@
+class: PhaseChanged
+extends: GatewayEvent
+fields:
+  phase: CrewPhase
+  role: String?
+  line: String

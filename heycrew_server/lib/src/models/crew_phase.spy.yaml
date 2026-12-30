@@ -1,0 +1,10 @@
+### What the crew is doing right now.
+enum: CrewPhase
+default: ready
+values:
+  - ready
+  - planning
+  - building
+  - checking
+  - done
+  - stopped

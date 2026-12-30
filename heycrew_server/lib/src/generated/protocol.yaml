@@ -1,0 +1,32 @@
+anonymousIdp:
+  - login:
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+gateway:
+  - requestCode:
+  - isPaired:
+  - connect:
+crew:
+  - pcs:
+  - pair:
+  - forget:
+  - demo:
+  - watch:
+  - say:
+  - answer:
+  - stop:
+  - pickModel:
+  - pickPermission:

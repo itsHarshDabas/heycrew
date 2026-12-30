@@ -1,0 +1,6 @@
+class: AskClosed
+extends: GatewayEvent
+fields:
+  key: String
+  answer: AskAnswer
+  onPc: bool, default=false

@@ -1,0 +1,10 @@
+### First thing after connecting. Questions that aren't in `openAsks` are over.
+class: GatewayHello
+extends: GatewayEvent
+fields:
+  pcName: String
+  crew: List<CrewMember>
+  phase: CrewPhase
+  role: String?
+  line: String
+  openAsks: List<String>

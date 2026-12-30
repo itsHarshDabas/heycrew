@@ -1,0 +1,5 @@
+### What the PC tells the hub.
+class: GatewayEvent
+sealed: true
+fields:
+  at: DateTime, default=now

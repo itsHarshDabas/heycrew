@@ -1,0 +1,17 @@
+### One line of the chat. Lines are only added, so together with `Ask` they are the log.
+class: Entry
+table: entry
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  pcId: UuidValue, relation(parent=pc, onDelete=Cascade)
+  taskId: UuidValue?
+  at: DateTime, default=now
+  kind: EntryKind
+  ### Who, like "lead". Empty for you.
+  role: String, default=''
+  ### To whom, for a message between crew members.
+  toRole: String?
+  text: String
+indexes:
+  entry_pc_idx:
+    fields: pcId, at

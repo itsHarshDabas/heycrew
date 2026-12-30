@@ -1,0 +1,26 @@
+### A paired PC with its crew. The gateway on that PC owns everything below `online`.
+class: Pc
+table: pc
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ownerId: UuidValue?, required, scope=serverOnly
+  ### SHA-256 of the gateway's secret. A demo PC has none.
+  secretHash: String?, scope=serverOnly
+  name: String
+  demo: bool, default=false
+  online: bool, default=false
+  lastSeen: DateTime, default=now
+  phase: CrewPhase
+  ### Whose turn it is.
+  role: String?
+  ### What that crew member does right now.
+  line: String, default=''
+  crew: List<CrewMember>
+  taskId: UuidValue?
+  createdAt: DateTime, default=now
+indexes:
+  pc_owner_idx:
+    fields: ownerId
+  pc_secret_idx:
+    fields: secretHash
+    unique: true

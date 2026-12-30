@@ -1,0 +1,14 @@
+### One idea, from your message to the result.
+class: CrewTask
+table: crew_task
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  pcId: UuidValue, relation(parent=pc, onDelete=Cascade)
+  title: String
+  startedAt: DateTime, default=now
+  endedAt: DateTime?
+  ### Finished, rather than stopped.
+  done: bool, default=false
+indexes:
+  crew_task_pc_idx:
+    fields: pcId, startedAt
