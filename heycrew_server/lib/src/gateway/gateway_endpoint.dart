@@ -16,6 +16,14 @@ class GatewayEndpoint extends Endpoint {
   /// The connection that counts, for each PC. A newer one takes over.
   static final _connected = <UuidValue, StreamController<HubCommand>>{};
 
+  /// Hangs up on a PC that was removed.
+  static void cutOff(UuidValue pcId) {
+    final commands = _connected[pcId];
+    if (commands == null || commands.isClosed) return;
+    commands.addError(NotPaired(message: 'This PC was removed.'));
+    unawaited(commands.close());
+  }
+
   /// The code to show on the PC. Typing it on the phone links this secret to an account.
   Future<String> requestCode(
     Session session,

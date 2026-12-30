@@ -4,6 +4,7 @@ import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
 import '../demo/demo_crew.dart';
+import '../gateway/gateway_endpoint.dart';
 import '../generated/protocol.dart';
 import 'hub.dart';
 import 'secrets.dart';
@@ -58,8 +59,9 @@ class CrewEndpoint extends Endpoint {
   /// Forgets a PC with its whole log. Its gateway is cut off.
   Future<void> forget(Session session, UuidValue pcId) async {
     final pc = await _mine(session, pcId);
-    await Pc.db.deleteRow(session, pc);
     await Hub.command(session, pcId, StopCrew());
+    await Pc.db.deleteRow(session, pc);
+    GatewayEndpoint.cutOff(pcId);
   }
 
   /// The demo crew. It needs no PC, and every visitor gets their own.

@@ -17,6 +17,7 @@ dependencies:
     path: ../heycrew_client
   path: ^1.9.0
   serverpod_client: 4.2.0
+  toml: ^0.18.0
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'
