@@ -1,12 +1,12 @@
 {
-    "name": "heycrew",
-    "short_name": "heycrew",
+    "name": "HeyCrew",
+    "short_name": "HeyCrew",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#B7CCFF",
+    "theme_color": "#B7CCFF",
+    "description": "Lead a crew of coding agents on your own PC, from your phone.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
