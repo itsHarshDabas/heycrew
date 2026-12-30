@@ -76,7 +76,7 @@ Then open http://localhost:8082. Sign-in codes are printed in the terminal.
 
 - **Serverpod Cloud:** `cd heycrew_server && serverpod cloud launch`. The steps to deploy from GitHub are at the top of [deploy.yml](.github/workflows/deploy.yml).
 - **Your own server:** [deploy/README.md](deploy/README.md), with Docker.
-- **App and gateway:** set the repository variable `HEYCREW_HUB` to the address of the hub, then run the Release workflow.
+- **App and gateway:** run the Release workflow with a version and the address of the hub.
 
 ## What was there before
 

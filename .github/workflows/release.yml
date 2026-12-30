@@ -3,9 +3,10 @@ name: Release
 # Builds the Android app and the gateway for the PC, and puts them on a release page. The download page of the hub
 # links to the newest one.
 #
-#   Before the first run: set the repository variable HEYCREW_HUB to the address of the hub, like
+#   Run this from the Actions tab with a version like 1.0.0 and the address of the hub, like
 #   https://my-app.api.serverpod.space/
-#   Then run this from the Actions tab with a version like 1.0.0.
+#   The repository variable HEYCREW_HUB is used when the address is left empty.
+#   The text of the release page is in .github/release-notes.md.
 #
 # Optional, so that a new version of the app installs over the old one: the secrets ANDROID_KEYSTORE (base64),
 # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD.
@@ -16,6 +17,9 @@ on:
       version:
         description: 'The version, like 1.0.0'
         required: true
+      hub:
+        description: 'The address of the hub, starting with https://'
+        required: false
       publish:
         description: 'Put it on a release page (off: only build)'
         type: boolean
@@ -29,7 +33,7 @@ permissions:
 
 env:
   FLUTTER: '3.44.4'
-  HUB: ${{ vars.HEYCREW_HUB || (github.event_name == 'pull_request' && 'https://hub.example.com/' || '') }}
+  HUB: ${{ inputs.hub || vars.HEYCREW_HUB || (github.event_name == 'pull_request' && 'https://hub.example.com/' || '') }}
   VERSION: ${{ inputs.version || '0.0.1' }}
 
 jobs:
@@ -39,7 +43,7 @@ jobs:
     steps:
       - name: The hub and the version are set
         run: |
-          [[ "$HUB" == https://* ]] || { echo "Set the repository variable HEYCREW_HUB first."; exit 1; }
+          [[ "$HUB" == https://* ]] || { echo "The address of the hub has to start with https://"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "The version has to look like 1.0.0"; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -120,6 +124,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
@@ -129,5 +134,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd files && sha256sum * > checksums.txt)
+          envsubst '$HUB' < .github/release-notes.md > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "HeyCrew $VERSION" \
-            --notes "The Android app and the gateway for your PC. Set-up steps are in the README."
+            --notes-file "$RUNNER_TEMP/notes.md"
