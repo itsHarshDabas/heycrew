@@ -6,7 +6,7 @@ A dev team that works on your own PC. Send an idea from your phone, approve the 
 
 Coding agents are good at building things, but you have to sit next to them: they stop at every question, or they run without asking anybody. HeyCrew puts the questions on your phone. The Lead plans, you say yes, the crew builds and the Reviewer checks. Nothing changes before you approve a plan, every command asks first, and no answer means no.
 
-**Try it:** open the live page and tap "Try it". It plays a demo crew, without an account or a PC. Nothing in the demo runs for real.
+**Try it:** open [heycrew.serverpod.space](https://heycrew.serverpod.space/) and tap "Try it". It plays a demo crew, without an account or a PC. Nothing in the demo runs for real.
 
 ## How it works
 
@@ -35,7 +35,6 @@ Every message, step, question and answer is in the log, with the time.
 | Message channels | Passing news from a PC to every phone that is looking |
 | Postgres with migrations | Accounts, PCs, tasks, questions and the log |
 | Sign-in | A code by email, and guests for the demo |
-| Future calls | Removing old demo visitors every day |
 | Web server | The download page and the app in the browser |
 
 ## Get your own crew
@@ -45,7 +44,7 @@ You need [HeyAgent](https://github.com/itsHarshDabas/HeyAgent) on your PC, with 
 1. Get the app for Android from the [newest release](https://github.com/itsHarshDabas/heycrew/releases/latest), or use it in the browser.
 2. Download the gateway for your system from the same page and unpack it.
 3. `heycrew setup --folder path/to/your/project` adds the Lead and the Reviewer to HeyAgent. It shows what it adds and asks first.
-4. Run `heyagent start`, then `heycrew start --hub <address of the hub>`. Type the code it shows into the app.
+4. Run `heyagent start`, then `heycrew start`. Type the code it shows into the app.
 
 ## What it can and can't see
 
