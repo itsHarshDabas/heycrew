@@ -11,7 +11,6 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:heycrew_server/src/generated/ask_answer.dart' as _iyyn7ui5;
-import 'package:heycrew_server/src/generated/future_calls.dart' as _ijersxpt;
 import 'package:heycrew_server/src/generated/gateway/gateway_event.dart'
     as _izgw91if;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -24,7 +23,6 @@ import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../gateway/gateway_endpoint.dart' as _ilc97wjk;
 import '../hub/crew_endpoint.dart' as _i3zomegm;
-export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -690,10 +688,5 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-  }
-
-  @override
-  _is.FutureCallDispatch? get futureCalls {
-    return _ijersxpt.FutureCalls();
   }
 }

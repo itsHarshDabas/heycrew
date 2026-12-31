@@ -15,7 +15,6 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:heycrew_server/src/generated/ask_answer.dart' as _iyyn7ui5;
 import 'package:heycrew_server/src/generated/crew_update.dart' as _i2uc4ho1;
-import 'package:heycrew_server/src/generated/future_calls.dart' as _ijersxpt;
 import 'package:heycrew_server/src/generated/gateway/gateway_event.dart'
     as _izgw91if;
 import 'package:heycrew_server/src/generated/gateway/hub_command.dart'
@@ -160,8 +159,6 @@ void withServerpod(
 }
 
 class TestEndpoints {
-  late final futureCalls = _FutureCalls();
-
   late final _AnonymousIdpEndpoint anonymousIdp;
 
   late final _EmailIdpEndpoint emailIdp;
@@ -201,10 +198,6 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
   }
-}
-
-class _FutureCalls {
-  late final cleanUp = _CleanUpFutureCall();
 }
 
 class _AnonymousIdpEndpoint {
@@ -1150,20 +1143,5 @@ class _CrewEndpoint {
         await _localUniqueSession.close();
       }
     });
-  }
-}
-
-class _CleanUpFutureCall {
-  Future<void> demos(_ist.TestSessionBuilder sessionBuilder) async {
-    var _localUniqueSession =
-        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
-    try {
-      await _ijersxpt.CleanUpDemosFutureCall().invoke(
-        _localUniqueSession,
-        null,
-      );
-    } finally {
-      await _localUniqueSession.close();
-    }
   }
 }

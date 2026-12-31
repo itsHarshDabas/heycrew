@@ -1,0 +1,8 @@
+# Which Serverpod Cloud project this is, and what runs before a deploy.
+project:
+  projectId: heycrew
+  scripts:
+    pre_deploy:
+      - serverpod generate
+      - serverpod run flutter_build
+    post_deploy: []
